@@ -4,8 +4,13 @@ import helmet from 'helmet'
 import dotenv from 'dotenv'
 import prisma from './utils/prisma.js'
 import authRoutes from './routes/auth.routes.js'
+import { createSessionMiddleware } from './middleware/session.middleware.js'
 
 dotenv.config()
+
+if (process.env.NODE_ENV === 'production') {
+    app.set('trust proxy', 1)
+}
 
 const app = express()
 const PORT = process.env.PORT || 3000
@@ -18,6 +23,7 @@ app.use(cors({
 }))
 
 app.use(express.json())
+app.use(createSessionMiddleware())
 app.use('/api/auth', authRoutes)
 
 app.get('/api/health', (req, res) => {
