@@ -5,6 +5,7 @@ export async function requireAuth(req, res, next) {
         const userId = req.session?.userId
         if (!userId) {
             return res.status(401).json({
+                code: 'AUTH_REQUIRED',
                 message: 'Authentication required'
             })
         }
@@ -33,6 +34,7 @@ export async function requireAuth(req, res, next) {
             res.clearCookie('sid', { path: '/' })
 
             return res.status(401).json({
+                code: 'SESSION_INVALID',
                 message: 'Your session is no longer valid'
             })
         }
@@ -42,6 +44,7 @@ export async function requireAuth(req, res, next) {
     } catch (error) {
         console.error('Authentication error:', error)
         return res.status(500).json({
+            code: 'INTERNAL_SERVER_ERROR',
             message: 'Internal server error'
         })
     }

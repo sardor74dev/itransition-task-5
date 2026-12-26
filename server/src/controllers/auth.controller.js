@@ -1,4 +1,5 @@
-import { registerUser, loginUser } from "../services/auth.service.js"
+import { registerUser, loginUser, verifyEmail } from "../services/auth.service.js"
+import { sendVerificationEmail } from "../services/email.service.js"
 
 export async function register(req, res) {
     try {
@@ -12,6 +13,7 @@ export async function register(req, res) {
             !password
         ) {
             return res.status(400).json({
+                code: 'REQUIRED_FIELDS',
                 message: 'All fields are required'
             })
         }
@@ -20,20 +22,26 @@ export async function register(req, res) {
 
         if(!emailPattern.test(email.trim())) {
             return res.status(400).json({
+                code: 'INVALID_EMAIL',
                 message: 'Invalid email address'
             })
         }
 
         if(Buffer.byteLength(password, 'utf8') > 72) {
             return res.status(400).json({
+                code: 'PASSWORD_TOO_LONG',
                 message: 'Password must not exceed 72 bytes'
             })
         }
 
-        const user = await registerUser({
+        const { user, verificationToken } = await registerUser({
             name,
             email,
             password
+        })
+
+        sendVerificationEmail(user.email, verificationToken).catch((error) => {
+            console.error('Verification email error:', error.code || 'UNKNOWN' )
         })
 
         return res.status(201).json({
@@ -43,6 +51,7 @@ export async function register(req, res) {
     } catch (error) {
         if (error.code === 'P2002') {
             return res.status(409).json({
+                code: 'EMAIL_ALREADY_EXISTS',
                 message: 'Email already exists'
             })
         }
@@ -50,6 +59,7 @@ export async function register(req, res) {
         console.log('Registration error:', error)
 
         return res.status(500).json({
+            code: 'INTERNAL_SERVER_ERROR',
             message: 'Internal Server Error'
         })
     }
@@ -66,6 +76,7 @@ export async function login(req, res) {
             Buffer.byteLength(password, 'utf8') > 72
         ) {
             return res.status(400).json({
+                code: 'INVALID_LOGIN_DATA',
                 message: 'Invalid email or password'
             })
         }
@@ -74,12 +85,14 @@ export async function login(req, res) {
 
         if (result.error === 'INVALID_CREDENTIALS') {
             return res.status(401).json({
+                code: 'INVALID_LOGIN_DATA',
                 message: 'Invalid email or password'
             })
         }
 
         if (result.error === 'USER_BLOCKED') {
             return res.status(403).json({
+                code: 'USER_BLOCKED',
                 message: 'Your account is blocked'
             })
         }
@@ -107,6 +120,7 @@ export async function login(req, res) {
     } catch (error) {
         console.log('Login error:', error)
         return res.status(500).json({
+            code: 'INTERNAL_SERVER_ERROR',
             message: 'Internal server error'
         })
     }
@@ -117,6 +131,7 @@ export function logout(req, res) {
         if (error) {
             console.error('Logout error:', error)
             return res.status(500).json({
+                code: 'INTERNAL_SERVER_ERROR',
                 message: 'Internal server error'
             })
         }
@@ -132,4 +147,39 @@ export function me(req, res) {
     return res.status(200).json({
         user: req.user
     })
+}
+
+export async function verify(req, res) {
+    try {
+        const { token } = req.query
+
+        if (
+            typeof token !== 'string' ||
+            !/^[a-f0-9]{64}$/.test(token)
+        ) {
+            return res.status(400).json({
+                code: 'INVALID_VERIFICATION_TOKEN',
+                message: 'Invalid verification token'
+            })
+        }
+
+        const result = await verifyEmail(token)
+
+        if (result.error) {
+            return res.status(400).json({
+                code: 'INVALID_VERIFICATION_TOKEN',
+                message: 'Verification link is invalid or expired'
+            })
+        }
+
+        return res.status(200).json({
+            message: 'Email verified successfully'
+        })
+    } catch (error) {
+        console.log('Email verification error:', error)
+        return res.status(500).json({
+            code: 'INTERNAL_SERVER_ERROR',
+            message: 'Internal server error'
+        })
+    }
 }
