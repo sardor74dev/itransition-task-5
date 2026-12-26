@@ -4,6 +4,7 @@ import helmet from 'helmet'
 import dotenv from 'dotenv'
 import prisma from './utils/prisma.js'
 import authRoutes from './routes/auth.routes.js'
+import userRoutes from './routes/user.routes.js'
 import { createSessionMiddleware } from './middleware/session.middleware.js'
 
 dotenv.config()
@@ -25,6 +26,8 @@ app.use(cors({
 app.use(express.json())
 app.use(createSessionMiddleware())
 app.use('/api/auth', authRoutes)
+app.use('/api/auth', authRoutes)
+app.use('/api/users', userRoutes)
 
 app.get('/api/health', (req, res) => {
     res.json({
