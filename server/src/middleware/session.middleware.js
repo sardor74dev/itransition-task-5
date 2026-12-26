@@ -13,7 +13,7 @@ export function createSessionMiddleware() {
         store: new PgSession({
             conString: process.env.DATABASE_URL,
             tableName: 'sessions',
-            createTableIfMissing: true
+            createTableIfMissing: false
         }),
 
         name: 'sid',
