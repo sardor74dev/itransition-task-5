@@ -7,8 +7,8 @@ const router = Router()
 router.post('/register', register)
 router.post('/login', login)
 router.post('/logout', logout)
+router.post('/verify-email', verify)
 
-router.get('/verify-email', verify)
 router.get('/me', requireAuth, me)
 
 export default router

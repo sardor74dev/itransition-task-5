@@ -151,7 +151,7 @@ export function me(req, res) {
 
 export async function verify(req, res) {
     try {
-        const { token } = req.query
+        const { token } = req.body ?? {}
 
         if (
             typeof token !== 'string' ||

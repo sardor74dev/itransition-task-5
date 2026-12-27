@@ -19,8 +19,8 @@ function getTransporter() {
 
 export async function sendVerificationEmail(email, token) {
     const verificationUrl = new URL(
-        '/api/auth/verify-email',
-        process.env.API_URL
+        '/verify-email',
+        process.env.CLIENT_URL
     )
 
     verificationUrl.searchParams.set('token', token)

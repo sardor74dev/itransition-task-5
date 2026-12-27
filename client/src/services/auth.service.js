@@ -12,5 +12,8 @@ export const authService = {
     },
     me() {
         return api.get('/auth/me')
+    },
+    verifyEmail(token) {
+        return api.post('/auth/verify-email', { token })
     }
 }
