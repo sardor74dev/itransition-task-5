@@ -21,6 +21,26 @@ body {
   border-radius: 8px;
 }
 
+.dashboard-container {
+  max-width: 1320px;
+}
+
+.table-responsive {
+  background-color: #fff;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline-offset: 3px;
+}
+
+@media (max-width: 576px) {
+  .dashboard-container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
 @media (max-width: 576px) {
   .auth-container {
     padding: 24px;

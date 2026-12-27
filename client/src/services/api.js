@@ -8,11 +8,15 @@ const api = axios.create({
     }
 })
 
-export function setupApiInterceptors(authStore, router) {
+export function setupApiInterceptors(
+    authStore,
+    usersStore,
+    router
+) {
     api.interceptors.response.use(
-        (response) => response,
+        response => response,
 
-        async (error) => {
+        async error => {
             const status = error.response?.status
             const code = error.response?.data?.code
 
@@ -21,6 +25,7 @@ export function setupApiInterceptors(authStore, router) {
                 ['AUTH_REQUIRED', 'SESSION_INVALID'].includes(code)
             ) {
                 authStore.clearSession()
+                usersStore.$reset()
 
                 if (router.currentRoute.value.meta.requiresAuth) {
                     await router.replace({ name: 'login' })

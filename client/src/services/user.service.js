@@ -2,7 +2,7 @@ import api from "./api"
 
 export const userService = {
     getUsers() {
-        return api.get('/userss')
+        return api.get('/users')
     },
     block(ids) {
         return api.patch('/users/block', { ids })
