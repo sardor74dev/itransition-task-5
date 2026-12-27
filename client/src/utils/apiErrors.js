@@ -11,6 +11,7 @@ const errorMessages = {
   INVALID_USER_IDS: 'Please select at least one user.',
   INVALID_VERIFICATION_TOKEN: 'Verification link is invalid or expired.',
   INTERNAL_SERVER_ERROR: 'Something went wrong. Please try again.',
+  UNTRUSTED_ORIGIN: 'Request origin is not allowed.'
 }
 
 export function getErrorMessage(error) {

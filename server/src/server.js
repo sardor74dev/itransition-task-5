@@ -6,6 +6,7 @@ import prisma from './utils/prisma.js'
 import authRoutes from './routes/auth.routes.js'
 import userRoutes from './routes/user.routes.js'
 import { createSessionMiddleware } from './middleware/session.middleware.js'
+import { requireTrustedOrigin } from './middleware/csrf.middleware.js'
 
 dotenv.config()
 
@@ -22,6 +23,8 @@ app.use(cors({
   origin: process.env.CLIENT_URL || 'http://localhost:5173',
   credentials: true
 }))
+
+app.use(requireTrustedOrigin)
 
 app.use(express.json())
 app.use(createSessionMiddleware())
