@@ -8,27 +8,30 @@ const api = axios.create({
     }
 })
 
-export function setupApiInterceptors(
-    authStore,
-    usersStore,
-    router
-) {
+export function setupApiInterceptors(authStore, usersStore, router) {
     api.interceptors.response.use(
-        response => response,
+        (response) => response,
 
-        async error => {
+        async (error) => {
             const status = error.response?.status
             const code = error.response?.data?.code
 
-            if (
-                status === 401 &&
-                ['AUTH_REQUIRED', 'SESSION_INVALID'].includes(code)
-            ) {
+            const sessionErrorCodes = [
+                'AUTH_REQUIRED',
+                'SESSION_INVALID',
+                'ACCOUNT_BLOCKED',
+                'ACCOUNT_DELETED',
+            ]
+
+            if (status === 401 && sessionErrorCodes.includes(code)) {
                 authStore.clearSession()
                 usersStore.$reset()
 
                 if (router.currentRoute.value.meta.requiresAuth) {
-                    await router.replace({ name: 'login' })
+                    await router.replace({
+                        name: 'login',
+                        query: { reason: code }
+                    })
                 }
             }
             return Promise.reject(error)

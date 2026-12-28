@@ -25,6 +25,7 @@ model User {
   email                    String     @unique(map: "users_email_unique")
   passwordHash             String
   status                   UserStatus @default(UNVERIFIED)
+  emailVerified            Boolean    @default(false)
   lastLogin                DateTime?
   verificationTokenHash    String?    @unique
   verificationTokenExpires DateTime?

@@ -1,5 +1,5 @@
 <script setup>
-import { reactive, ref } from 'vue'
+import { reactive, ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth.js'
 import { getErrorMessage } from '../utils/apiErrors.js'
@@ -19,6 +19,17 @@ const successMessage = ref(
         ? 'Registration successful. Please check your email.'
         : ''
 )
+
+const sessionMessages = {
+    ACCOUNT_BLOCKED: 'Your account has been blocked.',
+    ACCOUNT_DELETED: 'Your account has been deleted.',
+    SESSION_INVALID: 'Your session is no longer valid. Please sign in again.',
+    AUTH_REQUIRED: 'Please sign in to continue.',
+}
+
+const sessionMessage = computed(() => {
+    return sessionMessages[route.query.reason] || ''
+})
 
 async function handleLogin() {
     errorMessage.value = ''
@@ -57,6 +68,13 @@ async function handleLogin() {
                 role="alert"
             >
                 {{ errorMessage }}
+            </div>
+            <div
+                v-if="sessionMessage"
+                class="alert alert-warning"
+                role="alert"
+            >
+                {{ sessionMessage }}
             </div>
             <form @submit.prevent="handleLogin">
                 <div class="mb-3">

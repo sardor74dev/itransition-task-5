@@ -36,36 +36,52 @@ export async function blockUsers(ids) {
 }
 
 export async function unblockUsers(ids) {
-    return prisma.user.updateMany({
-        where: {
-            id: {
-                in: ids
+    return prisma.$transaction(async (tx) => {
+        const verified = await tx.user.updateMany({
+            where: {
+                id: { in: ids },
+                status: 'BLOCKED',
+                emailVerified: true,
             },
-            status: 'BLOCKED'
-        },
-        data: {
-            status: 'ACTIVE'
+            data: {
+                status: 'ACTIVE',
+            },
+        })
+
+        const unverified = await tx.user.updateMany({
+            where: {
+                id: { in: ids },
+                status: 'BLOCKED',
+                emailVerified: false,
+            },
+            data: {
+                status: 'UNVERIFIED',
+            },
+        })
+
+        return {
+            count: verified.count + unverified.count,
         }
     })
 }
 
 export async function deleteUsers(ids) {
-  return prisma.user.deleteMany({
-    where: {
-      id: {
-        in: ids,
-      },
-    },
-  })
+    return prisma.user.deleteMany({
+        where: {
+            id: {
+                in: ids,
+            },
+        },
+    })
 }
 
 export async function deleteUnverifiedUsers(ids) {
-  return prisma.user.deleteMany({
-    where: {
-      id: {
-        in: ids,
-      },
-      status: 'UNVERIFIED',
-    },
-  })
+    return prisma.user.deleteMany({
+        where: {
+            id: {
+                in: ids,
+            },
+            status: 'UNVERIFIED',
+        },
+    })
 }

@@ -1,4 +1,4 @@
-import bcrypt, { hash } from 'bcrypt'
+import bcrypt from 'bcrypt'
 import prisma from '../utils/prisma.js'
 import { generateVerificationToken, hashVerificationToken } from '../utils/token.js'
 
@@ -10,7 +10,7 @@ export async function registerUser({ name, email, password }) {
     const verificationTokenHash = hashVerificationToken(verificationToken)
 
     const verificationTokenExpires = new Date(
-        Date.now() + 24*60*60*100
+        Date.now() + 24*60*60*1000
     )
 
     const user = await prisma.user.create({
@@ -85,54 +85,43 @@ export async function loginUser({ email, password }) {
 export async function verifyEmail(token) {
     const tokenHash = hashVerificationToken(token)
     const now = new Date()
-    
-    const result = await prisma.$transaction(async (tx) => {
+
+    return prisma.$transaction(async (tx) => {
         const verified = await tx.user.updateMany({
             where: {
                 verificationTokenHash: tokenHash,
-                verificationTokenExpires: {
-                    gt: now
-                },
+                verificationTokenExpires: { gt: now },
                 status: 'UNVERIFIED',
             },
             data: {
                 status: 'ACTIVE',
+                emailVerified: true,
                 verificationTokenHash: null,
-                verificationTokenExpires: null
-            }
+                verificationTokenExpires: null,
+            },
         })
 
         if (verified.count > 0) {
-            return {
-                success: true
-            }
+            return { success: true }
         }
 
         const unchanged = await tx.user.updateMany({
             where: {
                 verificationTokenHash: tokenHash,
-                verificationTokenExpires: {
-                    gt: now
-                },
-                status: {
-                    in: ['BLOCKED', 'ACTIVE']
-                }
+                verificationTokenExpires: { gt: now },
+                status: { in: ['BLOCKED', 'ACTIVE'] },
             },
             data: {
+                emailVerified: true,
                 verificationTokenHash: null,
-                verificationTokenExpires: null
-            }
+                verificationTokenExpires: null,
+            },
         })
 
         if (unchanged.count > 0) {
-            return {
-                success: true
-            }
+            return { success: true }
         }
 
-        return {
-            error: 'INVALID_VERIFICATION_TOKEN'
-        }
+        return { error: 'INVALID_VERIFICATION_TOKEN' }
     })
-    return result
 }

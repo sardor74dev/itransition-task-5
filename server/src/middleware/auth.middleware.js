@@ -34,8 +34,10 @@ export async function requireAuth(req, res, next) {
             res.clearCookie('sid', { path: '/' })
 
             return res.status(401).json({
-                code: 'SESSION_INVALID',
-                message: 'Your session is no longer valid'
+                code: !user ? 'ACCOUNT_DELETED' : 'ACCOUNT_BLOCKED',
+                message: !user
+                    ? 'Your account has been deleted'
+                    : 'Your account has been blocked',
             })
         }
 
